@@ -81,6 +81,16 @@
   .note{font-size:13px;color:#777;margin-top:14px}
   .dl{text-align:center;margin:28px 0 0}
 
+  .find-h{font-size:21px;color:var(--d);margin:34px 0 14px}
+  .find-h span{font-weight:500;color:#888;font-size:15px}
+  .find{display:grid;grid-template-columns:1.6fr 1fr;grid-template-areas:"a b" "c b" "d b";gap:16px;align-items:start}
+  .find .f1{grid-area:a}.find .f2{grid-area:b}.find .f3{grid-area:c}.find .f4{grid-area:d}
+  .find figure img{aspect-ratio:auto;object-fit:contain}
+  .find figcaption{display:flex;align-items:center;gap:10px}
+  .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--y);color:var(--d);font-weight:900;display:grid;place-items:center;font-size:14px}
+  .tip{display:flex;gap:12px;align-items:center}
+  .tip .ic{margin:0}
+  .tip b{display:block;color:var(--d)} .tip span{font-size:14px;color:#666}
   footer{padding:70px 0 50px;text-align:center;color:#888;font-size:14px}
   footer b{color:var(--d)}
 
@@ -89,6 +99,7 @@
     .hero .txt{padding-bottom:0}
     .g4,.g5{grid-template-columns:repeat(2,1fr)}
     .g3,.how{grid-template-columns:1fr}
+    .find{grid-template-columns:1fr;grid-template-areas:"a" "b" "c" "d"}
     .list{grid-template-columns:1fr}
   }
 </style>
@@ -119,6 +130,7 @@
   <symbol id="i-down" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v6M9.5 12.5L12 15l2.5-2.5M9 2h6"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 17v-6M9.5 13.5L12 11l2.5 2.5M9 2h6"/></symbol>
   <symbol id="i-clock2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
   <symbol id="i-hand" viewBox="0 0 24 24"><path d="M12 3v10M8 7v8M16 5v8M20 9v4a8 8 0 0 1-8 8h-1a7 7 0 0 1-5.7-3L3 14.5a1.6 1.6 0 0 1 2.6-1.8L8 15"/></symbol>
 </svg>
 
@@ -217,7 +229,7 @@
         <ol>
           <li><span>ZIP laden &amp; entpacken</span></li>
           <li><span>Doppelklick auf <kbd>installieren.cmd</kbd></span></li>
-          <li><span>PowerPoint neu starten → <b>Add-Ins → Entwickler-Add-Ins → Time. Out. Alex</b></span></li>
+          <li><span>PowerPoint neu starten → <b>Start → Add-Ins → Time. Out. Alex</b></span></li>
         </ol>
         <p class="note">Windows warnt? „Weitere Informationen“ → „Trotzdem ausführen“.</p>
       </div>
@@ -230,6 +242,13 @@
         </ol>
         <p class="note">Ausführliche Anleitung liegt als LIESMICH.txt in der ZIP.</p>
       </div>
+    </div>
+    <h3 class="find-h">So findest du ihn <span>(Windows)</span></h3>
+    <div class="find">
+      <figure class="f1"><img src="img/finden-1.png" alt="Start-Reiter mit Add-Ins-Button markiert"><figcaption><span class="n">1</span><span>Reiter <b>Start</b> → <b>Add-Ins</b></span></figcaption></figure>
+      <figure class="f2"><img src="img/finden-2.png" alt="Add-in-Menü mit Time. Out. Alex markiert"><figcaption><span class="n">2</span><span><b>Time. Out. Alex</b> anklicken</span></figcaption></figure>
+      <figure class="f3"><img src="img/finden-3.png" alt="Timer auf der Folie"><figcaption><span class="n">3</span><span>Fertig – Größe ziehen, loslegen</span></figcaption></figure>
+      <div class="card tip f4"><div class="ic"><svg class="i"><use href="#i-copy"/></svg></div><div><b>Tipp: Folie kopieren</b><span>Der Timer wandert samt Einstellungen mit – kein Add-in-Menü nötig.</span></div></div>
     </div>
     <div class="dl"><a class="btn" href="../Time-Out-Alex.zip"><svg class="i"><use href="#i-download"/></svg>Time. Out. laden</a></div>
   </section>
