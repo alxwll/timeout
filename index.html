@@ -19,7 +19,7 @@
     user-select:none;-webkit-user-select:none;padding-bottom:40px;
     transition:background .3s;
   }
-  body.light{--fg:#383838}
+  body.light{--fg:#393939}
 
   #label{
     font-size:calc(var(--u)*5);font-weight:700;letter-spacing:.12em;text-transform:uppercase;
@@ -77,8 +77,8 @@
     padding:5px 9px;background:rgba(255,255,255,.14);color:var(--fg);
   }
   body.light button{background:rgba(0,0,0,.08)}
-  button:hover{background:var(--accent);color:#383838}
-  button.main{background:var(--accent);color:#383838;min-width:58px}
+  button:hover{background:var(--accent);color:var(--onaccent,#383838)}
+  button.main{background:var(--accent);color:var(--onaccent,#383838);min-width:58px}
   .sep{width:1px;height:20px;background:currentColor;opacity:.2;margin:0 2px}
 
   /* Einstellungen */
@@ -128,6 +128,7 @@
     <div class="row"><span>Text am Ende</span><input type="text" id="optEnd" placeholder="Zeit!"></div>
     <div class="row"><span>Stil</span><div class="chips" id="optStyle">
       <button data-v="ring">Ring</button><button data-v="bar">Balken</button><button data-v="digits">Nur Zahlen</button></div></div>
+    <div class="row"><span>Vorlagen</span><div class="chips" id="optPreset"></div></div>
     <div class="row"><span>Akzentfarbe</span><div class="chips" id="optAccent"></div></div>
     <div class="row"><span>Hintergrund</span><div class="chips" id="optBg"></div></div>
     <div class="row"><span>Optionen</span>
@@ -142,8 +143,14 @@
 <script>
 (function(){
   "use strict";
-  var ACCENTS=["#EAD48A","#C8A2C8","#A1BAB3","#A29D76","#7FD6A4","#FF6B4A","#F5F5F5"];
-  var BGS=[["#383838",false],["#111111",false],["#1E2A3A",false],["#F5F5F5",true],["#FFFFFF",true]];
+  var ACCENTS=["#1A828E","#FFCE55","#EAD48A","#C8A2C8","#A1BAB3","#A29D76","#7FD6A4","#FF6B4A","#F5F5F5"];
+  var BGS=[["#383838",false],["#111111",false],["#1E2A3A",false],["#1A828E",false],["#334856",false],["#F5F5F5",true],["#FFFFFF",true]];
+  var PRESETS=[
+    {name:"Standard",accent:"#EAD48A",bg:"#383838",light:false},
+    {name:"Punktlandung hell",accent:"#1A828E",bg:"#FFFFFF",light:true},
+    {name:"Punktlandung Petrol",accent:"#FFCE55",bg:"#1A828E",light:false},
+    {name:"Punktlandung dunkel",accent:"#1A828E",bg:"#334856",light:false}
+  ];
   var DEF={minutes:5,label:"",endText:"Zeit!",style:"ring",accent:"#EAD48A",bg:"#383838",light:false,warn:true,gong:true,over:false};
   var cfg=Object.assign({},DEF);
 
@@ -200,6 +207,8 @@
   function applyLook(){
     document.documentElement.style.setProperty("--accent",cfg.accent);
     document.documentElement.style.setProperty("--bg",cfg.bg);
+    var h=cfg.accent.replace("#",""), lum=(0.299*parseInt(h.substr(0,2),16)+0.587*parseInt(h.substr(2,2),16)+0.114*parseInt(h.substr(4,2),16));
+    document.documentElement.style.setProperty("--onaccent", lum<150?"#FFFFFF":"#383838");
     body.classList.toggle("light",!!cfg.light);
     body.classList.remove("s-ring","s-bar","s-digits");
     body.classList.add("s-"+cfg.style);
@@ -328,6 +337,10 @@
     var bg=$("optBg"); bg.innerHTML="";
     BGS.forEach(function(x){ var b=document.createElement("button"); b.className="sw"+(cfg.bg===x[0]?" on":""); b.style.background=x[0];
       b.onclick=function(){cfg.bg=x[0];cfg.light=x[1];save();applyLook();buildPanel();}; bg.appendChild(b); });
+    var pr=$("optPreset"); pr.innerHTML="";
+    PRESETS.forEach(function(x){ var b=document.createElement("button"); b.textContent=x.name;
+      b.classList.toggle("on",cfg.accent===x.accent&&cfg.bg===x.bg);
+      b.onclick=function(){cfg.accent=x.accent;cfg.bg=x.bg;cfg.light=x.light;save();applyLook();buildPanel();}; pr.appendChild(b); });
     $("optStyle").querySelectorAll("button").forEach(function(b){ b.classList.toggle("on",b.dataset.v===cfg.style);
       b.onclick=function(){cfg.style=b.dataset.v;save();applyLook();buildPanel();render();}; });
     $("optLabel").value=cfg.label; $("optEnd").value=cfg.endText;
