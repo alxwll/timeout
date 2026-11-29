@@ -50,6 +50,11 @@
   #ticks line{stroke:var(--fg);stroke-linecap:round}
   body.warn #wedge,body.done #wedge{fill:var(--warn)}
 
+  /* Zeit ausgeblendet */
+  body.notime #time{display:none}
+  body.notime.s-bar #stage{display:none}
+  body.notime.done #disc,body.notime.done #ring,body.notime.done #bar{animation:pulse 1s ease-in-out infinite}
+
   /* Stil: Balken */
   body.s-bar #ring{display:none}
   body.s-bar #time{position:static}
@@ -158,6 +163,7 @@
     <div class="row"><span>Hintergrund</span><div class="chips" id="optBg"></div>
       <div class="hex"><input type="color" id="pickBg"><input type="text" id="hexBg" maxlength="7" placeholder="#1A828E" spellcheck="false"></div></div>
     <div class="row"><span>Optionen</span>
+      <label class="tg"><input type="checkbox" id="optShow"> Zeit als Zahl anzeigen <span style="opacity:.5">(nicht bei „Nur Zahlen“)</span></label>
       <label class="tg"><input type="checkbox" id="optWarn"> Letzte Minute in Signalfarbe</label>
       <label class="tg"><input type="checkbox" id="optGong"> Gong am Ende</label>
       <label class="tg"><input type="checkbox" id="optOver"> Nach Ablauf Überziehung hochzählen (+0:12)</label>
@@ -178,7 +184,7 @@
     {name:"Punktlandung dunkel",accent:"#1A828E",bg:"#334856",light:false},
     {name:"Rot-Weiß (Time-Timer-Look)",accent:"#E4002B",bg:"#FFFFFF",light:true,style:"disc"}
   ];
-  var DEF={minutes:5,label:"",endText:"Zeit!",style:"ring",accent:"#FFCE55",bg:"#1A828E",light:false,warn:true,gong:true,over:false,mode:"down"};
+  var DEF={minutes:5,label:"",endText:"Zeit!",style:"ring",accent:"#FFCE55",bg:"#1A828E",light:false,warn:true,gong:true,over:false,mode:"down",showTime:true};
   var cfg=Object.assign({},DEF);
 
   var $=function(id){return document.getElementById(id)};
@@ -222,12 +228,21 @@
   function textW(t,fs){ mctx.font="800 "+fs+"px "+getComputedStyle(timeEl).fontFamily; return mctx.measureText(t).width; }
   function fit(force){
     var W=window.innerWidth, H=window.innerHeight, t=timeEl.textContent;
-    var key=W+"x"+H+"|"+t.length+"|"+cfg.style+"|"+(cfg.label?1:0)+"|"+t.replace(/\d/g,"0");
+    var hide=body.classList.contains("notime");
+    var key=W+"x"+H+"|"+t.length+"|"+cfg.style+"|"+hide+"|"+(cfg.label?1:0)+"|"+t.replace(/\d/g,"0");
     if(!force && key===lastFit) return; lastFit=key;
     var lab=$("label"), labH=cfg.label?Math.min(H*0.13,W*0.07):0;
     lab.style.fontSize=(labH*0.75)+"px"; lab.style.marginBottom=(cfg.label?labH*0.15:0)+"px";
     var avH=H-labH*1.2-H*0.04, avW=W*0.96;
     var boxW, boxH;
+    if(hide){
+      var Dh=Math.max(20,Math.min(avW,avH));
+      $("ring").setAttribute("width",Dh); $("ring").setAttribute("height",Dh);
+      $("disc").setAttribute("width",Dh); $("disc").setAttribute("height",Dh);
+      body.classList.remove("disc-row");
+      var bh2=Math.max(8,Math.min(avH*0.3,avW*0.1)); $("bar").style.height=bh2+"px"; $("bar").style.marginTop="0px";
+      return;
+    }
     if(cfg.style==="ring"){
       var D=Math.max(20,Math.min(avW,avH));
       $("ring").setAttribute("width",D); $("ring").setAttribute("height",D);
@@ -312,6 +327,7 @@
     body.classList.toggle("light",!!cfg.light);
     body.classList.remove("s-ring","s-bar","s-digits","s-disc");
     body.classList.add("s-"+cfg.style);
+    body.classList.toggle("notime", cfg.showTime===false && cfg.style!=="digits");
     body.classList.remove("m-down","m-up","m-clock"); body.classList.add("m-"+(cfg.mode||"down"));
     $("label").textContent=cfg.label||"";
     lastFit="";
@@ -466,7 +482,7 @@
     if(document.activeElement!==$("hexAccent")) $("hexAccent").value=cfg.accent;
     if(document.activeElement!==$("hexBg")) $("hexBg").value=cfg.bg;
     $("optLabel").value=cfg.label; $("optEnd").value=cfg.endText;
-    $("optWarn").checked=cfg.warn; $("optGong").checked=cfg.gong; $("optOver").checked=cfg.over;
+    $("optShow").checked=cfg.showTime!==false; $("optWarn").checked=cfg.warn; $("optGong").checked=cfg.gong; $("optOver").checked=cfg.over;
   }
   /* freie Farben per Hex-Code */
   function normHex(v){
@@ -488,6 +504,7 @@
   });
   $("optLabel").oninput=function(){cfg.label=this.value;applyLook();fit(true);};
   $("optEnd").oninput=function(){cfg.endText=this.value;render();};
+  $("optShow").onchange=function(){cfg.showTime=this.checked;save();applyLook();render();};
   ["Warn","Gong","Over"].forEach(function(k){ $("opt"+k).onchange=function(){cfg[k.toLowerCase()]=this.checked;save();render();}; });
   ["optLabel","optEnd"].forEach(function(id){ $(id).onchange=save; $(id).addEventListener("keydown",function(e){e.stopPropagation();}); });
   $("gear").onclick=function(){ pause(); buildPanel(); $("panel").classList.add("open"); };
