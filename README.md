@@ -26,7 +26,7 @@ Entfernen geht mit `deinstallieren.cmd`.
 
 ## Bedienung
 - **Klick** auf die Zeit: Start/Pause
-- **Eingabefeld „Min“** in der Leiste (oder Doppelklick auf die Zeit): Zeit eintippen + Enter, z. B. `60`, `7:30`, `1:30:00` oder `90s`
+- **Eingabefeld „__:__“** in der Leiste (oder Doppelklick auf die Zeit): Zeit eintippen + Enter, z. B. `60`, `7:30`, `1:30:00` oder `90s`
 - **Mausrad** über der Zeit oder **↑/↓**: ±1 Minute, auch während der Timer läuft
 - Schnellwahl 1/3/5/10/15/20 Minuten, **R** = Zurücksetzen
 - ⚙: Überschrift, Text am Ende, Stil (Ring/Balken/Nur Zahlen), Farben, Warnfarbe in der letzten Minute, Gong, Überziehung hochzählen

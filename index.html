@@ -78,9 +78,9 @@
   body.light button{background:rgba(0,0,0,.08)}
   button:hover{background:var(--accent);color:var(--onaccent,#383838)}
   button.main{background:var(--accent);color:var(--onaccent,#383838);min-width:58px}
-  #quick{width:56px;font:inherit;font-size:12px;font-weight:700;text-align:center;border:none;border-radius:99px;
+  #quick{width:56px;transition:width .2s;letter-spacing:.04em;font:inherit;font-size:12px;font-weight:700;text-align:center;border:none;border-radius:99px;
     padding:5px 6px;background:rgba(255,255,255,.9);color:#383838;outline:none}
-  #quick:focus{box-shadow:0 0 0 2px var(--accent)}
+  #quick:focus{box-shadow:0 0 0 2px var(--accent);width:112px;letter-spacing:0}
   .sep{width:1px;height:20px;background:currentColor;opacity:.2;margin:0 2px}
 
   /* Einstellungen */
@@ -119,7 +119,7 @@
   <div id="controls">
     <button data-preset="1">1</button><button data-preset="3">3</button><button data-preset="5">5</button>
     <button data-preset="10">10</button><button data-preset="15">15</button><button data-preset="20">20</button>
-    <input id="quick" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="Min" title="Zeit eingeben + Enter: 60 · 7:30 · 1:30:00 · 90s">
+    <input id="quick" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="__:__" title="Zeit eingeben + Enter: 60 · 7:30 · 1:30:00 · 90s">
     <span class="sep"></span>
     <button id="minus" title="1 Minute weniger">−1</button>
     <button id="play" class="main">▶ Start</button>
@@ -339,14 +339,14 @@
 
   /* ---------- Schnelleingabe in der Leiste ---------- */
   var quick=$("quick");
-  quick.addEventListener("focus",function(){ body.classList.add("editing"); });
-  quick.addEventListener("blur",function(){ body.classList.remove("editing"); });
+  quick.addEventListener("focus",function(){ body.classList.add("editing"); quick.placeholder="Min oder mm:ss"; });
+  quick.addEventListener("blur",function(){ body.classList.remove("editing"); quick.placeholder="__:__"; });
   quick.addEventListener("keydown",function(e){
     e.stopPropagation();
     if(e.key==="Enter"){
       var m=parseInput(quick.value);
-      if(m){ setMinutes(m); quick.value=""; quick.blur(); quick.placeholder="Min"; }
-      else { quick.value=""; quick.placeholder="?"; }
+      if(m){ setMinutes(m); quick.value=""; quick.blur(); }
+      else { quick.value=""; quick.placeholder="z. B. 45 oder 7:30"; }
     }
     if(e.key==="Escape"){ quick.value=""; quick.blur(); }
   });
