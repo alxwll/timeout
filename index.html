@@ -214,7 +214,7 @@
       boxW=avW; boxH=avH-bh*2.4;
     } else { boxW=avW; boxH=avH; }
     var w100=textW(t,100)||1;
-    var fs=Math.min(boxW/(w100/100), boxH/0.78);
+    var fs=Math.min(boxW/(w100/100), boxH/(cfg.style==="bar"?1.02:0.78));
     timeEl.style.fontSize=fs+"px"; edit.style.fontSize=(fs*0.8)+"px";
   }
   window.addEventListener("resize",function(){fit(true)});
