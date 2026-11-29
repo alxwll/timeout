@@ -94,6 +94,10 @@
   .chips button.on{outline:2px solid #fff}
   .sw{width:26px;height:26px;padding:0;border-radius:50%;border:2px solid #555}
   .sw.on{outline:2px solid #fff;outline-offset:2px}
+  .hex{display:flex;gap:6px;align-items:center;margin-top:7px}
+  .hex input[type=color]{width:34px;height:30px;padding:0;border:1px solid #666;border-radius:6px;background:#222;cursor:pointer}
+  .hex input[type=text]{width:100px;padding:6px 8px;border-radius:6px;border:1px solid #666;background:#222;color:#fff;font:inherit;font-family:Consolas,monospace;text-transform:uppercase}
+  .hex input.bad{border-color:#FF6B4A}
   label.tg{display:flex;gap:8px;align-items:center;margin-bottom:6px;cursor:pointer}
   #panel button.close{background:#EAD48A;color:#383838}
   .hint{opacity:.55;font-size:11px;line-height:1.5;margin-top:8px}
@@ -127,8 +131,10 @@
     <div class="row"><span>Stil</span><div class="chips" id="optStyle">
       <button data-v="ring">Ring</button><button data-v="bar">Balken</button><button data-v="digits">Nur Zahlen</button></div></div>
     <div class="row"><span>Vorlagen</span><div class="chips" id="optPreset"></div></div>
-    <div class="row"><span>Akzentfarbe</span><div class="chips" id="optAccent"></div></div>
-    <div class="row"><span>Hintergrund</span><div class="chips" id="optBg"></div></div>
+    <div class="row"><span>Akzentfarbe</span><div class="chips" id="optAccent"></div>
+      <div class="hex"><input type="color" id="pickAccent"><input type="text" id="hexAccent" maxlength="7" placeholder="#FFCE55" spellcheck="false"></div></div>
+    <div class="row"><span>Hintergrund</span><div class="chips" id="optBg"></div>
+      <div class="hex"><input type="color" id="pickBg"><input type="text" id="hexBg" maxlength="7" placeholder="#1A828E" spellcheck="false"></div></div>
     <div class="row"><span>Optionen</span>
       <label class="tg"><input type="checkbox" id="optWarn"> Letzte Minute in Signalfarbe</label>
       <label class="tg"><input type="checkbox" id="optGong"> Gong am Ende</label>
@@ -368,9 +374,30 @@
       b.onclick=function(){cfg.accent=x.accent;cfg.bg=x.bg;cfg.light=x.light;save();applyLook();buildPanel();}; pr.appendChild(b); });
     $("optStyle").querySelectorAll("button").forEach(function(b){ b.classList.toggle("on",b.dataset.v===cfg.style);
       b.onclick=function(){cfg.style=b.dataset.v;save();applyLook();buildPanel();render();}; });
+    $("pickAccent").value=cfg.accent.toLowerCase(); $("pickBg").value=cfg.bg.toLowerCase();
+    if(document.activeElement!==$("hexAccent")) $("hexAccent").value=cfg.accent;
+    if(document.activeElement!==$("hexBg")) $("hexBg").value=cfg.bg;
     $("optLabel").value=cfg.label; $("optEnd").value=cfg.endText;
     $("optWarn").checked=cfg.warn; $("optGong").checked=cfg.gong; $("optOver").checked=cfg.over;
   }
+  /* freie Farben per Hex-Code */
+  function normHex(v){
+    v=(v||"").trim().replace(/^#/,"");
+    if(/^[0-9a-f]{3}$/i.test(v)) v=v.split("").map(function(c){return c+c}).join("");
+    return /^[0-9a-f]{6}$/i.test(v) ? "#"+v.toUpperCase() : null;
+  }
+  function isLight(hex){ var h=hex.slice(1); return (0.299*parseInt(h.substr(0,2),16)+0.587*parseInt(h.substr(2,2),16)+0.114*parseInt(h.substr(4,2),16))>150; }
+  function setColor(kind,hex){
+    if(kind==="accent") cfg.accent=hex; else { cfg.bg=hex; cfg.light=isLight(hex); }
+    save(); applyLook(); buildPanel();
+  }
+  [["Accent","accent"],["Bg","bg"]].forEach(function(k){
+    var t=$("hex"+k[0]), pk=$("pick"+k[0]);
+    t.addEventListener("keydown",function(e){e.stopPropagation(); if(e.key==="Enter") t.blur();});
+    t.oninput=function(){ var h=normHex(t.value); t.classList.toggle("bad",!h && t.value.length>0); if(h) setColor(k[1],h); };
+    t.onblur=function(){ t.classList.remove("bad"); t.value=k[1]==="accent"?cfg.accent:cfg.bg; };
+    pk.oninput=function(){ setColor(k[1],pk.value.toUpperCase()); t.value=pk.value.toUpperCase(); };
+  });
   $("optLabel").oninput=function(){cfg.label=this.value;applyLook();fit(true);};
   $("optEnd").oninput=function(){cfg.endText=this.value;render();};
   ["Warn","Gong","Over"].forEach(function(k){ $("opt"+k).onchange=function(){cfg[k.toLowerCase()]=this.checked;save();render();}; });
