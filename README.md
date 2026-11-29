@@ -31,7 +31,7 @@ Entfernen geht mit `deinstallieren.cmd`.
 - **Eingabefeld „__:__“** in der Leiste (oder Doppelklick auf die Zeit): Zeit eintippen + Enter, z. B. `60`, `7:30`, `1:30:00` oder `90s`
 - **Mausrad** über der Zeit oder **↑/↓**: ±1 Minute, auch während der Timer läuft
 - Schnellwahl 1/3/5/10/15/20 Minuten, **R** = Zurücksetzen
-- ⚙: Modus (Countdown / Count-up / Uhrzeit), Überschrift, Text am Ende, Stil (Ring/Balken/Nur Zahlen/Scheibe), Zahlen ausblenden, Farben, Warnfarbe in der letzten Minute, Gong, Überziehung hochzählen
+- ⚙: Modus (Countdown / Count-up / Uhrzeit), Überschrift, Text am Ende, Stil (Ring/Balken/Scheibe/Nur Zahlen), Zahlen ausblenden, Farben, Warnfarbe in der letzten Minute, Gong, Überziehung hochzählen
 - Die Steuerleiste blendet sich aus, solange der Timer läuft, und kommt bei Mausbewegung zurück.
 - Jeder Timer auf einer Folie speichert seine Einstellungen in der Präsentation.
 - Die Seite funktioniert auch allein im Browser: `…/timeout/?min=10&label=Pause`
