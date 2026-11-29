@@ -16,41 +16,36 @@
     background:var(--bg);color:var(--fg);
     font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
     display:flex;flex-direction:column;align-items:center;justify-content:center;
-    user-select:none;-webkit-user-select:none;padding-bottom:40px;
+    user-select:none;-webkit-user-select:none;
     transition:background .3s;
   }
   body.light{--fg:#393939}
 
   #label{
-    font-size:calc(var(--u)*5);font-weight:700;letter-spacing:.12em;text-transform:uppercase;
-    opacity:.75;margin-bottom:calc(var(--u)*2);text-align:center;padding:0 4vw;
-    min-height:1em;
+    font-weight:700;letter-spacing:.12em;text-transform:uppercase;line-height:1.1;
+    opacity:.75;text-align:center;padding:0 3vw;white-space:nowrap;overflow:hidden;max-width:100%;
   }
   #label:empty{display:none}
 
   #stage{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
-  #ring{width:min(64vw,54vh);height:min(64vw,54vh);transform:rotate(-90deg)}
-  #ring circle{fill:none;stroke-width:6}
+  #ring{display:block;transform:rotate(-90deg)}
+  #ring circle{fill:none;stroke-width:7}
   #track{stroke:var(--fg);opacity:.12}
   #prog{stroke:var(--accent);stroke-linecap:round;transition:stroke .3s}
   #time{
     position:absolute;font-variant-numeric:tabular-nums;font-weight:800;
-    font-size:calc(var(--u)*15);line-height:1;letter-spacing:-.02em;
+    line-height:1;letter-spacing:-.02em;white-space:nowrap;
   }
-  #time.long{font-size:calc(var(--u)*12)}
 
   /* Stil: Balken */
   body.s-bar #ring{display:none}
-  body.s-bar #time{position:static;font-size:calc(var(--u)*30)}
-  body.s-bar #time.long{font-size:calc(var(--u)*22)}
-  #bar{display:none;width:80vw;height:calc(var(--u)*4);border-radius:99px;background:rgba(128,128,128,.25);
-       margin-top:calc(var(--u)*4);overflow:hidden}
+  body.s-bar #time{position:static}
+  #bar{display:none;width:90vw;border-radius:99px;background:rgba(128,128,128,.25);overflow:hidden}
   #barfill{height:100%;width:100%;background:var(--accent);border-radius:99px;transition:background .3s}
   body.s-bar #bar{display:block}
   /* Stil: nur Zahlen */
   body.s-digits #ring{display:none}
-  body.s-digits #time{position:static;font-size:calc(var(--u)*34)}
-  body.s-digits #time.long{font-size:calc(var(--u)*24)}
+  body.s-digits #time{position:static}
 
   /* Warnung + Ende */
   body.warn #prog,body.warn #barfill{stroke:var(--warn);background:var(--warn)}
@@ -60,7 +55,7 @@
   @keyframes pulse{50%{opacity:.35}}
 
   #edit{
-    position:absolute;font:inherit;font-weight:800;font-size:calc(var(--u)*14);width:5.2em;text-align:center;
+    position:absolute;font:inherit;font-weight:800;width:4.6em;text-align:center;
     background:transparent;color:var(--fg);border:none;border-bottom:3px solid var(--accent);outline:none;display:none;
   }
   body.s-bar #edit,body.s-digits #edit{position:absolute}
@@ -68,9 +63,12 @@
   /* Steuerung */
   #controls{
     position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center;
-    padding:6px;background:linear-gradient(transparent,rgba(0,0,0,.35));transition:opacity .4s;
+    padding:5px;background:rgba(0,0,0,.45);transition:opacity .25s;opacity:0;pointer-events:none;z-index:3;
   }
+  html:hover #controls,body.editing #controls{opacity:1;pointer-events:auto}
   body.idle #controls{opacity:0;pointer-events:none}
+  @media (max-width:380px){ [data-preset]{display:none} .sep{display:none} }
+  @media (max-width:230px){ #minus,#plus,#reset{display:none} }
   body.idle{cursor:none}
   button{
     font:inherit;font-size:12px;font-weight:700;border:none;border-radius:99px;cursor:pointer;
@@ -189,6 +187,32 @@
   }
   function current(){ return running ? endAt-Date.now() : remaining; }
 
+  /* ---------- Größe ans Feld anpassen ---------- */
+  var lastFit="";
+  var mctx=document.createElement("canvas").getContext("2d");
+  function textW(t,fs){ mctx.font="800 "+fs+"px "+getComputedStyle(timeEl).fontFamily; return mctx.measureText(t).width; }
+  function fit(force){
+    var W=window.innerWidth, H=window.innerHeight, t=timeEl.textContent;
+    var key=W+"x"+H+"|"+t.length+"|"+cfg.style+"|"+(cfg.label?1:0)+"|"+t.replace(/\d/g,"0");
+    if(!force && key===lastFit) return; lastFit=key;
+    var lab=$("label"), labH=cfg.label?Math.min(H*0.13,W*0.07):0;
+    lab.style.fontSize=(labH*0.75)+"px"; lab.style.marginBottom=(cfg.label?labH*0.15:0)+"px";
+    var avH=H-labH*1.2-H*0.04, avW=W*0.96;
+    var boxW, boxH;
+    if(cfg.style==="ring"){
+      var D=Math.max(20,Math.min(avW,avH));
+      $("ring").setAttribute("width",D); $("ring").setAttribute("height",D);
+      boxW=D*0.68; boxH=D*0.44;
+    } else if(cfg.style==="bar"){
+      var bh=Math.max(4,avH*0.06); $("bar").style.height=bh+"px"; $("bar").style.marginTop=(bh*1.2)+"px";
+      boxW=avW; boxH=avH-bh*2.4;
+    } else { boxW=avW; boxH=avH; }
+    var w100=textW(t,100)||1;
+    var fs=Math.min(boxW/(w100/100), boxH/0.78);
+    timeEl.style.fontSize=fs+"px"; edit.style.fontSize=(fs*0.8)+"px";
+  }
+  window.addEventListener("resize",function(){fit(true)});
+
   function render(){
     var r=current();
     if(r<=0 && !finished){ finish(); }
@@ -199,7 +223,7 @@
     if(finished){ txt = (cfg.over && running) ? fmt(r) : (cfg.endText||"0:00"); }
     else txt=fmt(r);
     timeEl.textContent=txt;
-    timeEl.classList.toggle("long", txt.length>5);
+    fit();
     body.classList.toggle("warn", cfg.warn && !finished && r<=60000 && total>60000);
     body.classList.toggle("done", finished);
   }
@@ -213,6 +237,7 @@
     body.classList.remove("s-ring","s-bar","s-digits");
     body.classList.add("s-"+cfg.style);
     $("label").textContent=cfg.label||"";
+    lastFit="";
   }
 
   /* ---------- Steuerung ---------- */
@@ -289,13 +314,13 @@
   }
   function openEdit(){
     pause();
-    edit.value=""; edit.placeholder=fmt(current()); edit.style.display="block"; timeEl.style.visibility="hidden";
+    edit.value=""; edit.placeholder=fmt(current()); edit.style.display="block"; timeEl.style.visibility="hidden"; body.classList.add("editing");
     edit.focus();
   }
   function closeEdit(apply){
     if(edit.style.display!=="block") return;
     var m=apply?parseInput(edit.value):null;
-    edit.style.display="none"; timeEl.style.visibility="visible";
+    edit.style.display="none"; timeEl.style.visibility="visible"; body.classList.remove("editing");
     if(m) setMinutes(m);
   }
   edit.addEventListener("keydown",function(e){ e.stopPropagation(); if(e.key==="Enter") closeEdit(true); if(e.key==="Escape") closeEdit(false); });
@@ -346,7 +371,7 @@
     $("optLabel").value=cfg.label; $("optEnd").value=cfg.endText;
     $("optWarn").checked=cfg.warn; $("optGong").checked=cfg.gong; $("optOver").checked=cfg.over;
   }
-  $("optLabel").oninput=function(){cfg.label=this.value;applyLook();};
+  $("optLabel").oninput=function(){cfg.label=this.value;applyLook();fit(true);};
   $("optEnd").oninput=function(){cfg.endText=this.value;render();};
   ["Warn","Gong","Over"].forEach(function(k){ $("opt"+k).onchange=function(){cfg[k.toLowerCase()]=this.checked;save();render();}; });
   ["optLabel","optEnd"].forEach(function(id){ $(id).onchange=save; $(id).addEventListener("keydown",function(e){e.stopPropagation();}); });
