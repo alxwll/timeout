@@ -68,6 +68,8 @@
   }
   html:hover #controls,body.editing #controls{opacity:1;pointer-events:auto}
   body.idle #controls{opacity:0;pointer-events:none}
+  body.m-clock #controls>*:not(#gear){display:none}
+  body.m-clock #stage{cursor:default}
   @media (max-width:380px){ [data-preset]{display:none} .sep{display:none} }
   @media (max-width:230px){ #minus,#plus,#reset,#quick{display:none} }
   body.idle{cursor:none}
@@ -131,6 +133,8 @@
 
   <div id="panel">
     <h2>Einstellungen <button class="close" id="closePanel">Fertig</button></h2>
+    <div class="row"><span>Modus</span><div class="chips" id="optMode">
+      <button data-v="down">Countdown</button><button data-v="up">Count-up</button><button data-v="clock">Uhrzeit</button></div></div>
     <div class="row"><span>Überschrift</span><input type="text" id="optLabel" placeholder="z. B. Arbeitsphase, Pause, Gruppenarbeit"></div>
     <div class="row"><span>Text am Ende</span><input type="text" id="optEnd" placeholder="Zeit!"></div>
     <div class="row"><span>Stil</span><div class="chips" id="optStyle">
@@ -160,7 +164,7 @@
     {name:"Punktlandung Petrol",accent:"#FFCE55",bg:"#1A828E",light:false},
     {name:"Punktlandung dunkel",accent:"#1A828E",bg:"#334856",light:false}
   ];
-  var DEF={minutes:5,label:"",endText:"Zeit!",style:"ring",accent:"#FFCE55",bg:"#1A828E",light:false,warn:true,gong:true,over:false};
+  var DEF={minutes:5,label:"",endText:"Zeit!",style:"ring",accent:"#FFCE55",bg:"#1A828E",light:false,warn:true,gong:true,over:false,mode:"down"};
   var cfg=Object.assign({},DEF);
 
   var $=function(id){return document.getElementById(id)};
@@ -224,19 +228,39 @@
   }
   window.addEventListener("resize",function(){fit(true)});
 
+  function fmtUp(ms){
+    var s=Math.floor(Math.max(0,ms)/1000), h=Math.floor(s/3600), m=Math.floor(s%3600/60), sec=s%60;
+    return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(sec).padStart(2,"0");
+  }
   function render(){
-    var r=current();
-    if(r<=0 && !finished){ finish(); }
-    var frac=total>0?Math.max(0,Math.min(1,r/total)):0;
+    var txt, frac, warn=false, done=false;
+    if(cfg.mode==="clock"){
+      var now=new Date();
+      txt=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+      frac=(now.getSeconds()+now.getMilliseconds()/1000)/60;
+    } else {
+      var r=current();
+      if(r<=0 && !finished){ finish(); }
+      if(cfg.mode==="up"){
+        var el=total-r;
+        txt=fmtUp(el);
+        frac=total>0?Math.max(0,Math.min(1,el/total)):0;
+        warn=cfg.warn && (finished || (r<=60000 && total>60000 && running));
+        if(finished) warn=true;
+      } else {
+        frac=total>0?Math.max(0,Math.min(1,r/total)):0;
+        if(finished){ txt = (cfg.over && running) ? fmt(r) : (cfg.endText||"0:00"); }
+        else txt=fmt(r);
+        warn=cfg.warn && !finished && r<=60000 && total>60000;
+        done=finished;
+      }
+    }
     prog.style.strokeDashoffset=C*(1-frac);
     barfill.style.width=(frac*100)+"%";
-    var txt;
-    if(finished){ txt = (cfg.over && running) ? fmt(r) : (cfg.endText||"0:00"); }
-    else txt=fmt(r);
     timeEl.textContent=txt;
     fit();
-    body.classList.toggle("warn", cfg.warn && !finished && r<=60000 && total>60000);
-    body.classList.toggle("done", finished);
+    body.classList.toggle("warn", warn);
+    body.classList.toggle("done", done);
   }
 
   function applyLook(){
@@ -247,6 +271,7 @@
     body.classList.toggle("light",!!cfg.light);
     body.classList.remove("s-ring","s-bar","s-digits");
     body.classList.add("s-"+cfg.style);
+    body.classList.remove("m-down","m-up","m-clock"); body.classList.add("m-"+(cfg.mode||"down"));
     $("label").textContent=cfg.label||"";
     lastFit="";
   }
@@ -266,7 +291,7 @@
     if(finished){ running=false; }
     setPlay(); wake();
   }
-  function toggle(){ running?pause():start(); render(); }
+  function toggle(){ if(cfg.mode==="clock") return; running?pause():start(); render(); }
   function reset(){
     running=false; finished=false; gonged=false;
     total=Math.round(cfg.minutes*60000); remaining=total;
@@ -278,6 +303,7 @@
     reset();
   }
   function adjust(deltaMs){
+    if(cfg.mode==="clock") return;
     if(finished && !running){ setMinutes(Math.max(1,deltaMs/60000)); return; }
     var r=current()+deltaMs;
     if(r<1000) r=1000;
@@ -288,7 +314,7 @@
   }
   function finish(){
     finished=true;
-    if(!cfg.over){ running=false; remaining=0; }
+    if(!cfg.over && cfg.mode!=="up"){ running=false; remaining=0; }
     setPlay(); wake();
     if(cfg.gong && !gonged){ gonged=true; gong(); }
   }
@@ -357,7 +383,7 @@
     if(e.target===edit) return;
     clearTimeout(clickTimer); clickTimer=setTimeout(toggle,230);
   });
-  $("stage").addEventListener("dblclick",function(e){ clearTimeout(clickTimer); openEdit(); });
+  $("stage").addEventListener("dblclick",function(e){ clearTimeout(clickTimer); if(cfg.mode!=="clock") openEdit(); });
   $("stage").addEventListener("wheel",function(e){ e.preventDefault(); adjust(e.deltaY<0?60000:-60000); },{passive:false});
   playBtn.onclick=toggle;
   $("plus").onclick=function(){adjust(60000)};
@@ -391,6 +417,8 @@
     PRESETS.forEach(function(x){ var b=document.createElement("button"); b.textContent=x.name;
       b.classList.toggle("on",cfg.accent===x.accent&&cfg.bg===x.bg);
       b.onclick=function(){cfg.accent=x.accent;cfg.bg=x.bg;cfg.light=x.light;save();applyLook();buildPanel();}; pr.appendChild(b); });
+    $("optMode").querySelectorAll("button").forEach(function(b){ b.classList.toggle("on",b.dataset.v===(cfg.mode||"down"));
+      b.onclick=function(){cfg.mode=b.dataset.v;save();applyLook();reset();buildPanel();}; });
     $("optStyle").querySelectorAll("button").forEach(function(b){ b.classList.toggle("on",b.dataset.v===cfg.style);
       b.onclick=function(){cfg.style=b.dataset.v;save();applyLook();buildPanel();render();}; });
     $("pickAccent").value=cfg.accent.toLowerCase(); $("pickBg").value=cfg.bg.toLowerCase();
