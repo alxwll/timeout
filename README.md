@@ -1,5 +1,7 @@
 # Time. Out.
 
+👉 **Projektseite mit Anleitung & Features:** https://alxwll.github.io/timeout/about/
+
 Countdown-Timer als PowerPoint-Add-in. Er sitzt direkt auf der Folie und lässt sich in der Bildschirmpräsentation bedienen.
 
 ## Online stellen (GitHub Pages)

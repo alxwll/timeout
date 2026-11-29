@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time. Out. – Der Timer für deine PowerPoint</title>
+<meta name="description" content="Kostenloser Countdown-Timer direkt auf der PowerPoint-Folie. Für Workshops, Unterricht und Shows.">
+<link rel="icon" href="../icon-64.png">
+<style>
+  :root{--p:#1A828E;--y:#FFCE55;--d:#334856;--t:#393939;--bg:#F6F4EF;--r:18px}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif;color:var(--t);background:var(--bg);line-height:1.45}
+  img{display:block;max-width:100%}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+  .dot{color:var(--y)}
+  svg.i{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+  /* Hero */
+  .hero{background:var(--p);color:#fff;padding:56px 0 0;overflow:hidden}
+  .hero .wrap{display:grid;grid-template-columns:1fr 1.25fr;gap:40px;align-items:end}
+  .hero h1{font-size:clamp(52px,8vw,92px);font-weight:900;line-height:.92;letter-spacing:-.03em}
+  .hero p{font-size:21px;margin:18px 0 26px;opacity:.92;max-width:380px}
+  .hero .txt{padding-bottom:56px}
+  .hero .shot{border-radius:var(--r) var(--r) 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.18);overflow:hidden}
+  .btn{display:inline-flex;align-items:center;gap:10px;background:var(--y);color:var(--d);font-weight:800;font-size:18px;
+       padding:14px 24px;border-radius:99px;text-decoration:none;transition:transform .15s}
+  .btn:hover{transform:translateY(-2px)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+  .chip{font-size:13px;font-weight:700;padding:5px 11px;border-radius:99px;background:rgba(255,255,255,.16)}
+
+  /* Sections */
+  section{padding:72px 0 0}
+  h2{display:flex;align-items:center;gap:12px;font-size:32px;font-weight:900;letter-spacing:-.02em;margin-bottom:22px;color:var(--d)}
+  h2 .badge{width:46px;height:46px;border-radius:14px;background:var(--p);color:#fff;display:grid;place-items:center}
+  .grid{display:grid;gap:16px}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g5{grid-template-columns:repeat(5,1fr)}
+  figure{background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.06)}
+  figure img{width:100%;aspect-ratio:4/3;object-fit:cover}
+  figcaption{padding:11px 14px;font-weight:800;font-size:15px;color:var(--d)}
+  figcaption small{display:block;font-weight:500;color:#777;font-size:13px}
+
+  /* Bedienung */
+  .how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .card{background:#fff;border-radius:var(--r);padding:20px;box-shadow:0 2px 14px rgba(0,0,0,.06)}
+  .card .ic{width:48px;height:48px;border-radius:14px;background:#E8F3F4;color:var(--p);display:grid;place-items:center;margin-bottom:12px}
+  .card b{display:block;font-size:17px;color:var(--d)}
+  .card span{font-size:14px;color:#666}
+  kbd{font-family:inherit;font-weight:700;background:#F1EFEA;border-radius:6px;padding:1px 7px;font-size:13px;color:var(--d)}
+  .bar{margin-top:16px;border-radius:var(--r);overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.06)}
+
+  /* Extras */
+  .extras{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:start}
+  .list{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .list .card{display:flex;gap:12px;align-items:center;padding:14px}
+  .list .card .ic{margin:0;width:42px;height:42px}
+  .settings{border-radius:var(--r);overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.1)}
+  .hexchip{display:flex;align-items:center;gap:10px;justify-content:center;font-weight:800;color:var(--d);
+           background:#fff;border:2px dashed #cfcac0;border-radius:var(--r);font-size:15px}
+
+  /* Install */
+  .install{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .os{background:#fff;border-radius:var(--r);padding:24px;box-shadow:0 2px 14px rgba(0,0,0,.06)}
+  .os h3{display:flex;gap:10px;align-items:center;font-size:21px;color:var(--d);margin-bottom:14px}
+  .os ol{list-style:none;counter-reset:s}
+  .os li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;margin-bottom:12px;font-size:15px}
+  .os li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--y);color:var(--d);
+                 font-weight:900;display:grid;place-items:center;font-size:14px}
+  .note{font-size:13px;color:#777;margin-top:14px}
+  .dl{text-align:center;margin:28px 0 0}
+
+  footer{padding:70px 0 50px;text-align:center;color:#888;font-size:14px}
+  footer b{color:var(--d)}
+
+  @media (max-width:820px){
+    .hero .wrap,.extras,.install{grid-template-columns:1fr}
+    .hero .txt{padding-bottom:0}
+    .g4,.g5{grid-template-columns:repeat(2,1fr)}
+    .g3,.how{grid-template-columns:1fr}
+    .list{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-click" viewBox="0 0 24 24"><path d="M9 9l5 12 1.8-5.2L21 14z"/><path d="M7.2 2.2L8 5.1M5.1 8H2.2M14 4.1l-2.1 2.1M6.2 11.9L4.1 14"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol>
+  <symbol id="i-shapes" viewBox="0 0 24 24"><circle cx="7" cy="7" r="4"/><rect x="13" y="3" width="8" height="8" rx="1"/><path d="M3 17h8M3 21h8"/><path d="M17 13a4 4 0 1 0 4 4h-4z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A5.6 5.6 0 0 0 22 9.8C22 5.5 17.5 2 12 2z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.6-4.6 4.1 1.3 6-5.4-3.1-5.4 3.1 1.3-6L3.3 9.2l6.1-.6z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></symbol>
+  <symbol id="i-plus1" viewBox="0 0 24 24"><path d="M3 12h4M5 10v4"/><path d="M12 6l2-2v16"/><path d="M18 8v8M21 12h-6"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M9.9 4.2A10 10 0 0 1 12 4c7 0 10 8 10 8a13 13 0 0 1-1.7 2.7M6.6 6.6A13.5 13.5 0 0 0 2 12s3 8 10 8a9.7 9.7 0 0 0 5.4-1.6"/><path d="M2 2l20 20"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v9H5v-9"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 20h20"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M12 3v10M8 7v8M16 5v8M20 9v4a8 8 0 0 1-8 8h-1a7 7 0 0 1-5.7-3L3 14.5a1.6 1.6 0 0 1 2.6-1.8L8 15"/></symbol>
+</svg>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="txt">
+      <h1>Time<span class="dot">.</span><br>Out<span class="dot">.</span></h1>
+      <p>Der Timer, der direkt auf deiner PowerPoint-Folie läuft.</p>
+      <a class="btn" href="../Time-Out-Alex.zip"><svg class="i"><use href="#i-download"/></svg>Kostenlos laden</a>
+      <div class="chips"><span class="chip">Windows</span><span class="chip">Mac</span><span class="chip">Ohne Anmeldung</span><span class="chip">Workshops · Unterricht · Shows</span></div>
+    </div>
+    <div class="shot"><img src="img/hero-folie.png" alt="PowerPoint-Folie mit Time. Out.-Timer"></div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section>
+    <h2><span class="badge"><svg class="i"><use href="#i-hand"/></svg></span>So einfach</h2>
+    <div class="how">
+      <div class="card"><div class="ic"><svg class="i"><use href="#i-click"/></svg></div><b>Klick = Start</b><span>Nochmal klicken = Pause</span></div>
+      <div class="card"><div class="ic"><svg class="i"><use href="#i-key"/></svg></div><b>Zeit eintippen</b><span><kbd>45</kbd> <kbd>7:30</kbd> <kbd>1:30:00</kbd> + Enter</span></div>
+      <div class="card"><div class="ic"><svg class="i"><use href="#i-plus"/></svg></div><b>±1 Minute</b><span>Auch während er läuft – Button, Mausrad oder <kbd>↑</kbd><kbd>↓</kbd></span></div>
+    </div>
+    <div class="bar"><img src="img/steuerung-leiste.png" alt="Steuerleiste mit Schnellwahl, Eingabefeld und Start"></div>
+  </section>
+
+  <section>
+    <h2><span class="badge"><svg class="i"><use href="#i-shapes"/></svg></span>4 Stile</h2>
+    <div class="grid g4">
+      <figure><img src="img/stil-ring.png" alt=""><figcaption>Ring</figcaption></figure>
+      <figure><img src="img/stil-balken.png" alt=""><figcaption>Balken</figcaption></figure>
+      <figure><img src="img/stil-zahlen.png" alt=""><figcaption>Nur Zahlen</figcaption></figure>
+      <figure><img src="img/stil-scheibe.png" alt=""><figcaption>Scheibe</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="badge"><svg class="i"><use href="#i-clock"/></svg></span>3 Modi</h2>
+    <div class="grid g3">
+      <figure><img src="img/modus-countdown.png" alt=""><figcaption>Countdown<small>läuft ab</small></figcaption></figure>
+      <figure><img src="img/modus-countup.png" alt=""><figcaption>Count-up<small>zählt hoch bis zum Ziel</small></figcaption></figure>
+      <figure><img src="img/modus-uhrzeit.png" alt=""><figcaption>Uhrzeit<small>zeigt, wie spät es ist</small></figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="badge"><svg class="i"><use href="#i-palette"/></svg></span>Deine Farben</h2>
+    <div class="grid g5">
+      <figure><img src="img/vorlage-petrol.png" alt=""><figcaption>Petrol</figcaption></figure>
+      <figure><img src="img/vorlage-hell.png" alt=""><figcaption>Hell</figcaption></figure>
+      <figure><img src="img/vorlage-dunkel.png" alt=""><figcaption>Dunkel</figcaption></figure>
+      <figure><img src="img/vorlage-anthrazit.png" alt=""><figcaption>Anthrazit</figcaption></figure>
+      <figure><img src="img/vorlage-rotweiss.png" alt=""><figcaption>Rot-Weiß<small>Time-Timer-Look</small></figcaption></figure>
+    </div>
+    <div class="hexchip" style="margin-top:16px;padding:14px"><svg class="i"><use href="#i-palette"/></svg>…oder jede Farbe per Hex-Code</div>
+  </section>
+
+  <section>
+    <h2><span class="badge"><svg class="i"><use href="#i-star"/></svg></span>Extras</h2>
+    <div class="extras">
+      <div>
+        <div class="grid g3" style="grid-template-columns:1fr 1fr;margin-bottom:16px">
+          <figure><img src="img/label.png" alt=""><figcaption>Überschrift</figcaption></figure>
+          <figure><img src="img/ohne-zahlen.png" alt=""><figcaption>Zahlen ausblenden</figcaption></figure>
+        </div>
+        <div class="list">
+          <div class="card"><div class="ic"><svg class="i"><use href="#i-bell"/></svg></div><b>Gong am Ende</b></div>
+          <div class="card"><div class="ic"><svg class="i"><use href="#i-alert"/></svg></div><b>Warnfarbe letzte Minute</b></div>
+          <div class="card"><div class="ic"><svg class="i"><use href="#i-plus1"/></svg></div><b>Überziehung zählt mit</b></div>
+          <div class="card"><div class="ic"><svg class="i"><use href="#i-save"/></svg></div><b>Merkt sich alles pro Folie</b></div>
+          <div class="card"><div class="ic"><svg class="i"><use href="#i-eye"/></svg></div><b>Steuerung nur bei Maus-Hover</b></div>
+          <div class="card"><div class="ic"><svg class="i"><use href="#i-gift"/></svg></div><b>Kostenlos, ohne Konto</b></div>
+        </div>
+      </div>
+      <div class="settings"><img src="img/einstellungen.png" alt="Einstellungen von Time. Out."></div>
+    </div>
+  </section>
+
+  <section id="installieren">
+    <h2><span class="badge"><svg class="i"><use href="#i-download"/></svg></span>In 1 Minute installiert</h2>
+    <div class="install">
+      <div class="os">
+        <h3><svg class="i"><use href="#i-monitor"/></svg>Windows</h3>
+        <ol>
+          <li><span>ZIP laden &amp; entpacken</span></li>
+          <li><span>Doppelklick auf <kbd>installieren.cmd</kbd></span></li>
+          <li><span>PowerPoint neu starten → <b>Add-Ins → Entwickler-Add-Ins → Time. Out. Alex</b></span></li>
+        </ol>
+        <p class="note">Windows warnt? „Weitere Informationen“ → „Trotzdem ausführen“.</p>
+      </div>
+      <div class="os">
+        <h3><svg class="i"><use href="#i-laptop"/></svg>Mac</h3>
+        <ol>
+          <li><span>ZIP laden &amp; entpacken</span></li>
+          <li><span>Rechtsklick auf <kbd>installieren.command</kbd> → Öffnen</span></li>
+          <li><span>PowerPoint neu starten → <b>Einfügen → Add-Ins → Meine Add-Ins → Time. Out. Alex</b></span></li>
+        </ol>
+        <p class="note">Ausführliche Anleitung liegt als LIESMICH.txt in der ZIP.</p>
+      </div>
+    </div>
+    <div class="dl"><a class="btn" href="../Time-Out-Alex.zip"><svg class="i"><use href="#i-download"/></svg>Time. Out. laden</a></div>
+  </section>
+
+</main>
+
+<footer>
+  Gebaut von <b>Alex</b> aus Stuttgart – weil alle anderen Timer entweder schlecht waren oder Geld gekostet haben.
+</footer>
+
+</body>
+</html>
