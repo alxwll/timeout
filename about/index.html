@@ -41,6 +41,11 @@
   figcaption{padding:11px 14px;font-weight:800;font-size:15px;color:var(--d)}
   figcaption small{display:block;font-weight:500;color:#777;font-size:13px}
 
+  .anycolor{aspect-ratio:4/3;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px 30px;place-items:center;align-content:center;background:#fff;overflow:hidden}
+  .anycolor span{width:100%;aspect-ratio:1;border-radius:50%;max-width:46px}
+  .anycolor em{grid-column:1/-1;font-style:normal;font-family:Consolas,monospace;font-weight:700;color:var(--d);
+               background:#F1EFEA;border-radius:8px;padding:4px 12px;font-size:15px}
+
   /* Bedienung */
   .how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
   .card{background:#fff;border-radius:var(--r);padding:20px;box-shadow:0 2px 14px rgba(0,0,0,.06)}
@@ -111,6 +116,9 @@
   <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></symbol>
   <symbol id="i-expand" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v6M9.5 12.5L12 15l2.5-2.5M9 2h6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 17v-6M9.5 13.5L12 11l2.5 2.5M9 2h6"/></symbol>
+  <symbol id="i-clock2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="i-hand" viewBox="0 0 24 24"><path d="M12 3v10M8 7v8M16 5v8M20 9v4a8 8 0 0 1-8 8h-1a7 7 0 0 1-5.7-3L3 14.5a1.6 1.6 0 0 1 2.6-1.8L8 15"/></symbol>
 </svg>
 
@@ -150,23 +158,21 @@
 
   <section>
     <h2><span class="badge"><svg class="i"><use href="#i-clock"/></svg></span>3 Modi</h2>
-    <div class="grid g3">
-      <figure><img src="img/modus-countdown.png" alt=""><figcaption>Countdown<small>läuft ab</small></figcaption></figure>
-      <figure><img src="img/modus-countup.png" alt=""><figcaption>Count-up<small>zählt hoch bis zum Ziel</small></figcaption></figure>
-      <figure><img src="img/modus-uhrzeit.png" alt=""><figcaption>Uhrzeit<small>zeigt, wie spät es ist</small></figcaption></figure>
+    <div class="how">
+      <div class="card"><div class="ic"><svg class="i"><use href="#i-down"/></svg></div><b>Countdown</b><span>Läuft ab bis 0:00</span></div>
+      <div class="card"><div class="ic"><svg class="i"><use href="#i-up"/></svg></div><b>Count-up</b><span>Zählt hoch bis zum Ziel – und zeigt Überziehung</span></div>
+      <div class="card"><div class="ic"><svg class="i"><use href="#i-clock2"/></svg></div><b>Uhrzeit</b><span>Zeigt, wie spät es ist</span></div>
     </div>
   </section>
 
   <section>
     <h2><span class="badge"><svg class="i"><use href="#i-palette"/></svg></span>Deine Farben</h2>
-    <div class="grid g5">
-      <figure><img src="img/vorlage-petrol.png" alt=""><figcaption>Petrol</figcaption></figure>
-      <figure><img src="img/vorlage-hell.png" alt=""><figcaption>Hell</figcaption></figure>
-      <figure><img src="img/vorlage-dunkel.png" alt=""><figcaption>Dunkel</figcaption></figure>
-      <figure><img src="img/vorlage-anthrazit.png" alt=""><figcaption>Anthrazit</figcaption></figure>
-      <figure><img src="img/vorlage-rotweiss.png" alt=""><figcaption>Rot-Weiß<small>Time-Timer-Look</small></figcaption></figure>
+    <div class="grid g4">
+      <figure><img src="img/vorlage-anthrazit.png" alt=""><figcaption>Dark</figcaption></figure>
+      <figure><img src="img/vorlage-hell.png" alt=""><figcaption>Light</figcaption></figure>
+      <figure><img src="img/vorlage-rotweiss.png" alt=""><figcaption>Time Timer</figcaption></figure>
+      <figure><div class="anycolor"><span style="background:#FFCE55"></span><span style="background:#1A828E"></span><span style="background:#C8A2C8"></span><span style="background:#FF6B4A"></span><span style="background:#7FD6A4"></span><span style="background:#334856"></span><em>#HEX</em></div><figcaption>Jede Farbe, die du willst</figcaption></figure>
     </div>
-    <div class="hexchip" style="margin-top:16px;padding:14px"><svg class="i"><use href="#i-palette"/></svg>…oder jede Farbe per Hex-Code</div>
   </section>
 
   <section>
