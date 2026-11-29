@@ -163,7 +163,7 @@
     <div class="row"><span>Hintergrund</span><div class="chips" id="optBg"></div>
       <div class="hex"><input type="color" id="pickBg"><input type="text" id="hexBg" maxlength="7" placeholder="#1A828E" spellcheck="false"></div></div>
     <div class="row"><span>Optionen</span>
-      <label class="tg"><input type="checkbox" id="optShow"> Zeit als Zahl anzeigen <span style="opacity:.5">(nicht bei „Nur Zahlen“)</span></label>
+      <label class="tg"><input type="checkbox" id="optShow"> Zahlen ausblenden <span style="opacity:.5">(nicht bei „Nur Zahlen“)</span></label>
       <label class="tg"><input type="checkbox" id="optWarn"> Letzte Minute in Signalfarbe</label>
       <label class="tg"><input type="checkbox" id="optGong"> Gong am Ende</label>
       <label class="tg"><input type="checkbox" id="optOver"> Nach Ablauf Überziehung hochzählen (+0:12)</label>
@@ -482,7 +482,7 @@
     if(document.activeElement!==$("hexAccent")) $("hexAccent").value=cfg.accent;
     if(document.activeElement!==$("hexBg")) $("hexBg").value=cfg.bg;
     $("optLabel").value=cfg.label; $("optEnd").value=cfg.endText;
-    $("optShow").checked=cfg.showTime!==false; $("optWarn").checked=cfg.warn; $("optGong").checked=cfg.gong; $("optOver").checked=cfg.over;
+    $("optShow").checked=cfg.showTime===false; $("optWarn").checked=cfg.warn; $("optGong").checked=cfg.gong; $("optOver").checked=cfg.over;
   }
   /* freie Farben per Hex-Code */
   function normHex(v){
@@ -504,7 +504,7 @@
   });
   $("optLabel").oninput=function(){cfg.label=this.value;applyLook();fit(true);};
   $("optEnd").oninput=function(){cfg.endText=this.value;render();};
-  $("optShow").onchange=function(){cfg.showTime=this.checked;save();applyLook();render();};
+  $("optShow").onchange=function(){cfg.showTime=!this.checked;save();applyLook();render();};
   ["Warn","Gong","Over"].forEach(function(k){ $("opt"+k).onchange=function(){cfg[k.toLowerCase()]=this.checked;save();render();}; });
   ["optLabel","optEnd"].forEach(function(id){ $(id).onchange=save; $(id).addEventListener("keydown",function(e){e.stopPropagation();}); });
   $("gear").onclick=function(){ pause(); buildPanel(); $("panel").classList.add("open"); };
