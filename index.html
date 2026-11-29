@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time. Out.</title>
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+<style>
+  :root{
+    --bg:#383838; --fg:#F5F5F5; --accent:#EAD48A; --warn:#FF6B4A;
+    --u:min(1vw,1.4vh);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden}
+  body{
+    background:var(--bg);color:var(--fg);
+    font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    user-select:none;-webkit-user-select:none;padding-bottom:40px;
+    transition:background .3s;
+  }
+  body.light{--fg:#383838}
+
+  #label{
+    font-size:calc(var(--u)*5);font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+    opacity:.75;margin-bottom:calc(var(--u)*2);text-align:center;padding:0 4vw;
+    min-height:1em;
+  }
+  #label:empty{display:none}
+
+  #stage{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  #ring{width:min(64vw,54vh);height:min(64vw,54vh);transform:rotate(-90deg)}
+  #ring circle{fill:none;stroke-width:6}
+  #track{stroke:var(--fg);opacity:.12}
+  #prog{stroke:var(--accent);stroke-linecap:round;transition:stroke .3s}
+  #time{
+    position:absolute;font-variant-numeric:tabular-nums;font-weight:800;
+    font-size:calc(var(--u)*15);line-height:1;letter-spacing:-.02em;
+  }
+  #time.long{font-size:calc(var(--u)*12)}
+
+  /* Stil: Balken */
+  body.s-bar #ring{display:none}
+  body.s-bar #time{position:static;font-size:calc(var(--u)*30)}
+  body.s-bar #time.long{font-size:calc(var(--u)*22)}
+  #bar{display:none;width:80vw;height:calc(var(--u)*4);border-radius:99px;background:rgba(128,128,128,.25);
+       margin-top:calc(var(--u)*4);overflow:hidden}
+  #barfill{height:100%;width:100%;background:var(--accent);border-radius:99px;transition:background .3s}
+  body.s-bar #bar{display:block}
+  /* Stil: nur Zahlen */
+  body.s-digits #ring{display:none}
+  body.s-digits #time{position:static;font-size:calc(var(--u)*34)}
+  body.s-digits #time.long{font-size:calc(var(--u)*24)}
+
+  /* Warnung + Ende */
+  body.warn #prog,body.warn #barfill{stroke:var(--warn);background:var(--warn)}
+  body.warn #time{color:var(--warn)}
+  body.done #time{color:var(--warn);animation:pulse 1s ease-in-out infinite}
+  body.done #prog,body.done #barfill{stroke:var(--warn);background:var(--warn)}
+  @keyframes pulse{50%{opacity:.35}}
+
+  #edit{
+    position:absolute;font:inherit;font-weight:800;font-size:calc(var(--u)*14);width:5.2em;text-align:center;
+    background:transparent;color:var(--fg);border:none;border-bottom:3px solid var(--accent);outline:none;display:none;
+  }
+  body.s-bar #edit,body.s-digits #edit{position:absolute}
+
+  /* Steuerung */
+  #controls{
+    position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center;
+    padding:6px;background:linear-gradient(transparent,rgba(0,0,0,.35));transition:opacity .4s;
+  }
+  body.idle #controls{opacity:0;pointer-events:none}
+  body.idle{cursor:none}
+  button{
+    font:inherit;font-size:12px;font-weight:700;border:none;border-radius:99px;cursor:pointer;
+    padding:5px 9px;background:rgba(255,255,255,.14);color:var(--fg);
+  }
+  body.light button{background:rgba(0,0,0,.08)}
+  button:hover{background:var(--accent);color:#383838}
+  button.main{background:var(--accent);color:#383838;min-width:58px}
+  .sep{width:1px;height:20px;background:currentColor;opacity:.2;margin:0 2px}
+
+  /* Einstellungen */
+  #panel{
+    position:fixed;inset:0;background:rgba(20,20,20,.94);color:#F5F5F5;display:none;overflow:auto;
+    padding:16px;font-size:13px;z-index:5;
+  }
+  #panel.open{display:block}
+  #panel h2{font-size:15px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+  .row{margin-bottom:12px}
+  .row>span{display:block;font-weight:700;opacity:.7;margin-bottom:5px;text-transform:uppercase;font-size:11px;letter-spacing:.08em}
+  .row input[type=text]{width:100%;padding:6px 8px;border-radius:6px;border:1px solid #666;background:#222;color:#fff;font:inherit}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips button{background:#333;color:#fff}
+  .chips button.on{outline:2px solid #fff}
+  .sw{width:26px;height:26px;padding:0;border-radius:50%;border:2px solid #555}
+  .sw.on{outline:2px solid #fff;outline-offset:2px}
+  label.tg{display:flex;gap:8px;align-items:center;margin-bottom:6px;cursor:pointer}
+  #panel button.close{background:#EAD48A;color:#383838}
+  .hint{opacity:.55;font-size:11px;line-height:1.5;margin-top:8px}
+</style>
+</head>
+<body>
+  <div id="label"></div>
+  <div id="stage" title="Klick: Start/Pause · Doppelklick: Zeit eintippen · Mausrad: ±1 Min">
+    <svg id="ring" viewBox="0 0 100 100"><circle id="track" cx="50" cy="50" r="45"/><circle id="prog" cx="50" cy="50" r="45"/></svg>
+    <div id="time">5:00</div>
+    <input id="edit" type="text" inputmode="numeric" autocomplete="off">
+  </div>
+  <div id="bar"><div id="barfill"></div></div>
+
+  <div id="controls">
+    <button data-preset="1">1</button><button data-preset="3">3</button><button data-preset="5">5</button>
+    <button data-preset="10">10</button><button data-preset="15">15</button><button data-preset="20">20</button>
+    <span class="sep"></span>
+    <button id="minus" title="1 Minute weniger">−1</button>
+    <button id="play" class="main">▶ Start</button>
+    <button id="plus" title="1 Minute mehr">+1</button>
+    <button id="reset" title="Zurücksetzen">↺</button>
+    <span class="sep"></span>
+    <button id="gear" title="Einstellungen">⚙</button>
+  </div>
+
+  <div id="panel">
+    <h2>Einstellungen <button class="close" id="closePanel">Fertig</button></h2>
+    <div class="row"><span>Überschrift</span><input type="text" id="optLabel" placeholder="z. B. Arbeitsphase, Pause, Gruppenarbeit"></div>
+    <div class="row"><span>Text am Ende</span><input type="text" id="optEnd" placeholder="Zeit!"></div>
+    <div class="row"><span>Stil</span><div class="chips" id="optStyle">
+      <button data-v="ring">Ring</button><button data-v="bar">Balken</button><button data-v="digits">Nur Zahlen</button></div></div>
+    <div class="row"><span>Akzentfarbe</span><div class="chips" id="optAccent"></div></div>
+    <div class="row"><span>Hintergrund</span><div class="chips" id="optBg"></div></div>
+    <div class="row"><span>Optionen</span>
+      <label class="tg"><input type="checkbox" id="optWarn"> Letzte Minute in Signalfarbe</label>
+      <label class="tg"><input type="checkbox" id="optGong"> Gong am Ende</label>
+      <label class="tg"><input type="checkbox" id="optOver"> Nach Ablauf Überziehung hochzählen (+0:12)</label>
+    </div>
+    <p class="hint">Jeder Timer auf einer Folie merkt sich seine eigenen Einstellungen.<br>
+    Tasten: Leertaste = Start/Pause · ↑/↓ = ±1 Min · R = Zurücksetzen · Doppelklick auf die Zeit = eintippen (z. B. 7, 7:30 oder 90s)</p>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+  var ACCENTS=["#EAD48A","#C8A2C8","#A1BAB3","#A29D76","#7FD6A4","#FF6B4A","#F5F5F5"];
+  var BGS=[["#383838",false],["#111111",false],["#1E2A3A",false],["#F5F5F5",true],["#FFFFFF",true]];
+  var DEF={minutes:5,label:"",endText:"Zeit!",style:"ring",accent:"#EAD48A",bg:"#383838",light:false,warn:true,gong:true,over:false};
+  var cfg=Object.assign({},DEF);
+
+  var $=function(id){return document.getElementById(id)};
+  var body=document.body, timeEl=$("time"), prog=$("prog"), barfill=$("barfill"), playBtn=$("play"), edit=$("edit");
+  var C=2*Math.PI*45; prog.style.strokeDasharray=C;
+
+  var total=cfg.minutes*60000, remaining=total, endAt=0, running=false, finished=false, gonged=false;
+  var store=null; // Office settings
+
+  /* ---------- Speichern ---------- */
+  function save(){
+    var data=JSON.stringify(cfg);
+    try{
+      if(store){store.set("timeout",data);store.saveAsync(function(){});}
+      else localStorage.setItem("timeout-cfg",data);
+    }catch(e){}
+  }
+  function load(){
+    var raw=null;
+    try{ raw = store ? store.get("timeout") : localStorage.getItem("timeout-cfg"); }catch(e){}
+    if(raw){try{Object.assign(cfg,JSON.parse(raw));}catch(e){}}
+    // URL-Parameter überschreiben (z. B. ?min=10&label=Pause)
+    var p=new URLSearchParams(location.search);
+    if(p.get("min")) cfg.minutes=parseFloat(p.get("min"))||cfg.minutes;
+    if(p.get("label")!==null) cfg.label=p.get("label");
+  }
+
+  /* ---------- Anzeige ---------- */
+  function fmt(ms){
+    var neg=ms<0, s=Math.ceil(Math.abs(ms)/1000);
+    if(neg) s=Math.floor(Math.abs(ms)/1000);
+    var h=Math.floor(s/3600), m=Math.floor(s%3600/60), sec=s%60;
+    var t=(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(sec).padStart(2,"0");
+    return (neg?"+":"")+t;
+  }
+  function current(){ return running ? endAt-Date.now() : remaining; }
+
+  function render(){
+    var r=current();
+    if(r<=0 && !finished){ finish(); }
+    var frac=total>0?Math.max(0,Math.min(1,r/total)):0;
+    prog.style.strokeDashoffset=C*(1-frac);
+    barfill.style.width=(frac*100)+"%";
+    var txt;
+    if(finished){ txt = (cfg.over && running) ? fmt(r) : (cfg.endText||"0:00"); }
+    else txt=fmt(r);
+    timeEl.textContent=txt;
+    timeEl.classList.toggle("long", txt.length>5);
+    body.classList.toggle("warn", cfg.warn && !finished && r<=60000 && total>60000);
+    body.classList.toggle("done", finished);
+  }
+
+  function applyLook(){
+    document.documentElement.style.setProperty("--accent",cfg.accent);
+    document.documentElement.style.setProperty("--bg",cfg.bg);
+    body.classList.toggle("light",!!cfg.light);
+    body.classList.remove("s-ring","s-bar","s-digits");
+    body.classList.add("s-"+cfg.style);
+    $("label").textContent=cfg.label||"";
+  }
+
+  /* ---------- Steuerung ---------- */
+  function setPlay(){ playBtn.textContent = running ? "❚❚ Pause" : (finished||remaining<total ? "▶ Weiter" : "▶ Start"); if(finished&&!running) playBtn.textContent="▶ Start"; }
+
+  function start(){
+    if(finished){ reset(); }
+    if(remaining<=0) return;
+    unlockAudio();
+    endAt=Date.now()+remaining; running=true; setPlay(); idleSoon();
+  }
+  function pause(){
+    if(!running) return;
+    remaining=endAt-Date.now(); running=false;
+    if(finished){ running=false; }
+    setPlay(); wake();
+  }
+  function toggle(){ running?pause():start(); render(); }
+  function reset(){
+    running=false; finished=false; gonged=false;
+    total=Math.round(cfg.minutes*60000); remaining=total;
+    setPlay(); wake(); render();
+  }
+  function setMinutes(min,persist){
+    min=Math.max(1/60,Math.min(600,min));
+    cfg.minutes=min; if(persist!==false) save();
+    reset();
+  }
+  function adjust(deltaMs){
+    if(finished && !running){ setMinutes(Math.max(1,deltaMs/60000)); return; }
+    var r=current()+deltaMs;
+    if(r<1000) r=1000;
+    if(finished){ finished=false; gonged=false; }
+    total=Math.max(total+deltaMs, r);
+    if(running) endAt=Date.now()+r; else remaining=r;
+    render();
+  }
+  function finish(){
+    finished=true;
+    if(!cfg.over){ running=false; remaining=0; }
+    setPlay(); wake();
+    if(cfg.gong && !gonged){ gonged=true; gong(); }
+  }
+
+  /* ---------- Gong (ohne Audiodatei) ---------- */
+  var actx=null;
+  function unlockAudio(){ try{ if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); }catch(e){} }
+  function gong(){
+    if(!actx) return;
+    var t=actx.currentTime;
+    [[523.25,0],[659.25,.18],[783.99,.36]].forEach(function(n){
+      [1,2.01].forEach(function(mult,i){
+        var o=actx.createOscillator(), g=actx.createGain();
+        o.type="sine"; o.frequency.value=n[0]*mult;
+        g.gain.setValueAtTime(0,t+n[1]);
+        g.gain.linearRampToValueAtTime(i?0.08:0.3,t+n[1]+0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001,t+n[1]+2.2);
+        o.connect(g).connect(actx.destination); o.start(t+n[1]); o.stop(t+n[1]+2.3);
+      });
+    });
+  }
+
+  /* ---------- Zeit eintippen ---------- */
+  function parseInput(v){
+    v=v.trim().toLowerCase().replace(",",".");
+    if(!v) return null;
+    if(/^\d+(\.\d+)?s$/.test(v)) return parseFloat(v)/60;
+    if(v.indexOf(":")>=0){
+      var parts=v.split(":").map(Number); if(parts.some(isNaN)) return null;
+      if(parts.length===3) return parts[0]*60+parts[1]+parts[2]/60;
+      return parts[0]+parts[1]/60;
+    }
+    var n=parseFloat(v.replace(/m(in)?$/,"")); return isNaN(n)?null:n;
+  }
+  function openEdit(){
+    pause();
+    edit.value=""; edit.placeholder=fmt(current()); edit.style.display="block"; timeEl.style.visibility="hidden";
+    edit.focus();
+  }
+  function closeEdit(apply){
+    if(edit.style.display!=="block") return;
+    var m=apply?parseInput(edit.value):null;
+    edit.style.display="none"; timeEl.style.visibility="visible";
+    if(m) setMinutes(m);
+  }
+  edit.addEventListener("keydown",function(e){ e.stopPropagation(); if(e.key==="Enter") closeEdit(true); if(e.key==="Escape") closeEdit(false); });
+  edit.addEventListener("blur",function(){ closeEdit(true); });
+
+  /* ---------- Events ---------- */
+  var clickTimer=null;
+  $("stage").addEventListener("click",function(e){
+    if(e.target===edit) return;
+    clearTimeout(clickTimer); clickTimer=setTimeout(toggle,230);
+  });
+  $("stage").addEventListener("dblclick",function(e){ clearTimeout(clickTimer); openEdit(); });
+  $("stage").addEventListener("wheel",function(e){ e.preventDefault(); adjust(e.deltaY<0?60000:-60000); },{passive:false});
+  playBtn.onclick=toggle;
+  $("plus").onclick=function(){adjust(60000)};
+  $("minus").onclick=function(){adjust(-60000)};
+  $("reset").onclick=reset;
+  document.querySelectorAll("[data-preset]").forEach(function(b){ b.onclick=function(){ setMinutes(+b.dataset.preset); }; });
+
+  document.addEventListener("keydown",function(e){
+    if($("panel").classList.contains("open")) return;
+    if(e.key===" "){e.preventDefault();toggle();}
+    else if(e.key==="ArrowUp"){e.preventDefault();adjust(60000);}
+    else if(e.key==="ArrowDown"){e.preventDefault();adjust(-60000);}
+    else if(e.key==="r"||e.key==="R"){reset();}
+  });
+
+  // Steuerleiste ausblenden, solange der Timer läuft
+  var idleT=null;
+  function wake(){ body.classList.remove("idle"); clearTimeout(idleT); if(running) idleSoon(); }
+  function idleSoon(){ clearTimeout(idleT); idleT=setTimeout(function(){ if(running) body.classList.add("idle"); },2500); }
+  document.addEventListener("mousemove",wake);
+
+  /* ---------- Einstellungen ---------- */
+  function buildPanel(){
+    var acc=$("optAccent"); acc.innerHTML="";
+    ACCENTS.forEach(function(c){ var b=document.createElement("button"); b.className="sw"+(cfg.accent===c?" on":""); b.style.background=c;
+      b.onclick=function(){cfg.accent=c;save();applyLook();buildPanel();}; acc.appendChild(b); });
+    var bg=$("optBg"); bg.innerHTML="";
+    BGS.forEach(function(x){ var b=document.createElement("button"); b.className="sw"+(cfg.bg===x[0]?" on":""); b.style.background=x[0];
+      b.onclick=function(){cfg.bg=x[0];cfg.light=x[1];save();applyLook();buildPanel();}; bg.appendChild(b); });
+    $("optStyle").querySelectorAll("button").forEach(function(b){ b.classList.toggle("on",b.dataset.v===cfg.style);
+      b.onclick=function(){cfg.style=b.dataset.v;save();applyLook();buildPanel();render();}; });
+    $("optLabel").value=cfg.label; $("optEnd").value=cfg.endText;
+    $("optWarn").checked=cfg.warn; $("optGong").checked=cfg.gong; $("optOver").checked=cfg.over;
+  }
+  $("optLabel").oninput=function(){cfg.label=this.value;applyLook();};
+  $("optEnd").oninput=function(){cfg.endText=this.value;render();};
+  ["Warn","Gong","Over"].forEach(function(k){ $("opt"+k).onchange=function(){cfg[k.toLowerCase()]=this.checked;save();render();}; });
+  ["optLabel","optEnd"].forEach(function(id){ $(id).onchange=save; $(id).addEventListener("keydown",function(e){e.stopPropagation();}); });
+  $("gear").onclick=function(){ pause(); buildPanel(); $("panel").classList.add("open"); };
+  $("closePanel").onclick=function(){ save(); $("panel").classList.remove("open"); };
+
+  /* ---------- Start ---------- */
+  function boot(){ load(); applyLook(); reset(); setInterval(render,100); }
+  var booted=false;
+  function bootOnce(){ if(!booted){booted=true;boot();} }
+  if(window.Office && Office.onReady){
+    Office.onReady(function(){
+      try{ if(Office.context && Office.context.document && Office.context.document.settings) store=Office.context.document.settings; }catch(e){}
+      bootOnce();
+    });
+    setTimeout(bootOnce,3000); // Fallback, falls Office nicht antwortet
+  } else bootOnce();
+})();
+</script>
+</body>
+</html>
