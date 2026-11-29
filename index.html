@@ -38,6 +38,18 @@
     line-height:1;letter-spacing:-.02em;white-space:nowrap;
   }
 
+  /* Stil: Scheibe (Time-Timer-Look) */
+  #disc{display:none}
+  body.s-disc #ring{display:none}
+  body.s-disc #disc{display:block}
+  body.s-disc #stage{flex-direction:column}
+  body.s-disc.disc-row #stage{flex-direction:row}
+  body.s-disc #time{position:static}
+  #face{fill:var(--fg);opacity:.06}
+  #wedge{fill:var(--accent);transition:fill .3s}
+  #ticks line{stroke:var(--fg);stroke-linecap:round}
+  body.warn #wedge,body.done #wedge{fill:var(--warn)}
+
   /* Stil: Balken */
   body.s-bar #ring{display:none}
   body.s-bar #time{position:static}
@@ -112,6 +124,7 @@
 <body>
   <div id="label"></div>
   <div id="stage" title="Klick: Start/Pause · Doppelklick: Zeit eintippen · Mausrad: ±1 Min">
+    <svg id="disc" viewBox="0 0 100 100"><g id="ticks"></g><circle id="face" cx="50" cy="50" r="41"/><path id="wedge"/></svg>
     <svg id="ring" viewBox="0 0 100 100"><circle id="track" cx="50" cy="50" r="45"/><circle id="prog" cx="50" cy="50" r="45"/></svg>
     <div id="time">5:00</div>
     <input id="edit" type="text" inputmode="numeric" autocomplete="off">
@@ -138,7 +151,7 @@
     <div class="row"><span>Überschrift</span><input type="text" id="optLabel" placeholder="z. B. Arbeitsphase, Pause, Gruppenarbeit"></div>
     <div class="row"><span>Text am Ende</span><input type="text" id="optEnd" placeholder="Zeit!"></div>
     <div class="row"><span>Stil</span><div class="chips" id="optStyle">
-      <button data-v="ring">Ring</button><button data-v="bar">Balken</button><button data-v="digits">Nur Zahlen</button></div></div>
+      <button data-v="ring">Ring</button><button data-v="bar">Balken</button><button data-v="digits">Nur Zahlen</button><button data-v="disc">Scheibe</button></div></div>
     <div class="row"><span>Vorlagen</span><div class="chips" id="optPreset"></div></div>
     <div class="row"><span>Akzentfarbe</span><div class="chips" id="optAccent"></div>
       <div class="hex"><input type="color" id="pickAccent"><input type="text" id="hexAccent" maxlength="7" placeholder="#FFCE55" spellcheck="false"></div></div>
@@ -162,7 +175,8 @@
     {name:"Standard",accent:"#EAD48A",bg:"#383838",light:false},
     {name:"Punktlandung hell",accent:"#1A828E",bg:"#FFFFFF",light:true},
     {name:"Punktlandung Petrol",accent:"#FFCE55",bg:"#1A828E",light:false},
-    {name:"Punktlandung dunkel",accent:"#1A828E",bg:"#334856",light:false}
+    {name:"Punktlandung dunkel",accent:"#1A828E",bg:"#334856",light:false},
+    {name:"Rot-Weiß (Time-Timer-Look)",accent:"#E4002B",bg:"#FFFFFF",light:true,style:"disc"}
   ];
   var DEF={minutes:5,label:"",endText:"Zeit!",style:"ring",accent:"#FFCE55",bg:"#1A828E",light:false,warn:true,gong:true,over:false,mode:"down"};
   var cfg=Object.assign({},DEF);
@@ -218,12 +232,19 @@
       var D=Math.max(20,Math.min(avW,avH));
       $("ring").setAttribute("width",D); $("ring").setAttribute("height",D);
       boxW=D*0.68; boxH=D*0.44;
+    } else if(cfg.style==="disc"){
+      var row=avW>avH*1.45; body.classList.toggle("disc-row",row);
+      var Dd= row ? Math.min(avH, avW*0.55) : Math.min(avW, avH*0.74);
+      Dd=Math.max(20,Dd);
+      $("disc").setAttribute("width",Dd); $("disc").setAttribute("height",Dd);
+      if(row){ boxW=(avW-Dd)*0.9; boxH=avH*0.5; $("time").style.marginLeft=(avW*0.03)+"px"; $("time").style.marginTop=0; }
+      else { boxW=avW*0.9; boxH=Math.max(10,(avH-Dd)*0.85); $("time").style.marginTop=(avH*0.02)+"px"; $("time").style.marginLeft=0; }
     } else if(cfg.style==="bar"){
       var bh=Math.max(4,avH*0.06); $("bar").style.height=bh+"px"; $("bar").style.marginTop=(bh*1.2)+"px";
       boxW=avW; boxH=avH-bh*2.4;
     } else { boxW=avW; boxH=avH; }
     var w100=textW(t,100)||1;
-    var fs=Math.min(boxW/(w100/100), boxH/(cfg.style==="bar"?1.02:0.78));
+    var fs=Math.min(boxW/(w100/100), boxH/(cfg.style==="bar"||cfg.style==="disc"?1.02:0.78));
     timeEl.style.fontSize=fs+"px"; edit.style.fontSize=(fs*0.8)+"px";
   }
   window.addEventListener("resize",function(){fit(true)});
@@ -232,6 +253,21 @@
     var s=Math.floor(Math.max(0,ms)/1000), h=Math.floor(s/3600), m=Math.floor(s%3600/60), sec=s%60;
     return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(sec).padStart(2,"0");
   }
+  var wedge=$("wedge");
+  function drawWedge(f){
+    var R=41;
+    if(f>=0.9995){ wedge.setAttribute("d","M50,"+(50-R)+" A"+R+","+R+" 0 1 0 50,"+(50+R)+" A"+R+","+R+" 0 1 0 50,"+(50-R)+" Z"); return; }
+    if(f<=0.0005){ wedge.setAttribute("d",""); return; }
+    var a=-f*2*Math.PI, x=50+R*Math.sin(a), y=50-R*Math.cos(a);
+    wedge.setAttribute("d","M50,50 L50,"+(50-R)+" A"+R+","+R+" 0 "+(f>0.5?1:0)+" 0 "+x.toFixed(3)+","+y.toFixed(3)+" Z");
+  }
+  (function(){ var g=$("ticks"), ns="http://www.w3.org/2000/svg";
+    for(var i=0;i<60;i++){ var big=i%5===0, a=i/60*2*Math.PI, r1=big?43.5:45, r2=48.5;
+      var l=document.createElementNS(ns,"line");
+      l.setAttribute("x1",50+r1*Math.sin(a)); l.setAttribute("y1",50-r1*Math.cos(a));
+      l.setAttribute("x2",50+r2*Math.sin(a)); l.setAttribute("y2",50-r2*Math.cos(a));
+      l.setAttribute("stroke-width",big?1.4:0.6); l.setAttribute("opacity",big?0.7:0.35); g.appendChild(l); } })();
+
   function render(){
     var txt, frac, warn=false, done=false;
     if(cfg.mode==="clock"){
@@ -256,6 +292,7 @@
       }
     }
     prog.style.strokeDashoffset=C*(1-frac);
+    drawWedge(frac);
     barfill.style.width=(frac*100)+"%";
     timeEl.textContent=txt;
     fit();
@@ -269,7 +306,7 @@
     var h=cfg.accent.replace("#",""), lum=(0.299*parseInt(h.substr(0,2),16)+0.587*parseInt(h.substr(2,2),16)+0.114*parseInt(h.substr(4,2),16));
     document.documentElement.style.setProperty("--onaccent", lum<150?"#FFFFFF":"#383838");
     body.classList.toggle("light",!!cfg.light);
-    body.classList.remove("s-ring","s-bar","s-digits");
+    body.classList.remove("s-ring","s-bar","s-digits","s-disc");
     body.classList.add("s-"+cfg.style);
     body.classList.remove("m-down","m-up","m-clock"); body.classList.add("m-"+(cfg.mode||"down"));
     $("label").textContent=cfg.label||"";
@@ -416,7 +453,7 @@
     var pr=$("optPreset"); pr.innerHTML="";
     PRESETS.forEach(function(x){ var b=document.createElement("button"); b.textContent=x.name;
       b.classList.toggle("on",cfg.accent===x.accent&&cfg.bg===x.bg);
-      b.onclick=function(){cfg.accent=x.accent;cfg.bg=x.bg;cfg.light=x.light;save();applyLook();buildPanel();}; pr.appendChild(b); });
+      b.onclick=function(){cfg.accent=x.accent;cfg.bg=x.bg;cfg.light=x.light;if(x.style)cfg.style=x.style;save();applyLook();buildPanel();render();}; pr.appendChild(b); });
     $("optMode").querySelectorAll("button").forEach(function(b){ b.classList.toggle("on",b.dataset.v===(cfg.mode||"down"));
       b.onclick=function(){cfg.mode=b.dataset.v;save();applyLook();reset();buildPanel();}; });
     $("optStyle").querySelectorAll("button").forEach(function(b){ b.classList.toggle("on",b.dataset.v===cfg.style);
