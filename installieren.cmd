@@ -11,6 +11,6 @@ reg add "HKCU\Software\Microsoft\Office\16.0\WEF\Developer" /v "9fd00e95-2a3f-43
 
 echo.
 echo Fertig. PowerPoint komplett schliessen und neu oeffnen.
-echo Dann: Start ^> Add-Ins ^> (Weitere Add-Ins / Meine Add-Ins) ^> Entwickler-Add-Ins ^> "Time. Out."
+echo Dann: Start ^> Add-Ins ^> (Weitere Add-Ins / Meine Add-Ins) ^> Entwickler-Add-Ins ^> "Time. Out. Alex"
 echo.
 pause

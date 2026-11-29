@@ -13,7 +13,7 @@ Countdown-Timer als PowerPoint-Add-in. Er sitzt direkt auf der Folie und lässt 
 1. `manifest.xml` und `installieren.cmd` in denselben Ordner legen und `installieren.cmd` doppelklicken.
    Das Skript kopiert das Manifest nach `%LOCALAPPDATA%\TimeOut` und legt dafür einen Registry-Eintrag für deinen Benutzer an (`HKCU\Software\Microsoft\Office\16.0\WEF\Developer`).
 2. PowerPoint komplett schließen und neu öffnen.
-3. *Start → Add-Ins → Meine Add-Ins / Weitere Add-Ins → Entwickler-Add-Ins → Time. Out.*
+3. *Start → Add-Ins → Meine Add-Ins / Weitere Add-Ins → Entwickler-Add-Ins → Time. Out. Alex*
 
 Entfernen geht mit `deinstallieren.cmd`.
 
